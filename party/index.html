@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Party Night</title>
+<meta name="description" content="Group party games for 4–30 people: Mafia, Word Spies, Fishbowl, Imposter.">
+<meta name="theme-color" content="#0e1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<style>
+:root{
+  --bg:#0e1020; --bg2:#161a33; --card:#1d2242; --card2:#262c55; --line:#323a6b;
+  --text:#f3f4ff; --mute:#a3a8d1; --dim:#6d73a3;
+  --mafia:#ff4d6d; --spies:#4da3ff; --fish:#2ee6b8; --imp:#ffb84d; --play:#b18cff;
+  --red:#ff5a5f; --blue:#3b8cff; --neutral:#d9c9a3; --black:#14141a;
+  --good:#3ddc84; --bad:#ff5a5f;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Outfit,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,#2a2160 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#103a4d 0%,transparent 55%),var(--bg);background-attachment:fixed}
+#app{max-width:1100px;margin:0 auto;padding:16px 16px 80px}
+h1,h2,h3{margin:0;line-height:1.1}
+h1{font-size:clamp(30px,6vw,54px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(22px,4vw,32px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{color:var(--mute);line-height:1.5;margin:.4em 0}
+.small{font-size:14px}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.top .title{flex:1;min-width:0}
+.top .title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb{color:var(--mute);font-size:14px}
+button,.btn{font:inherit;border:0;cursor:pointer;border-radius:14px;padding:14px 20px;font-weight:700;font-size:17px;color:var(--text);background:var(--card2);transition:transform .08s,filter .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;user-select:none}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-p{background:linear-gradient(135deg,#7c5cff,#b18cff);color:#fff}
+.btn-g{background:var(--good);color:#06240f}
+.btn-b{background:var(--bad);color:#2b0507}
+.btn-ghost{background:transparent;border:1.5px solid var(--line)}
+.btn-lg{padding:20px 28px;font-size:22px;border-radius:18px}
+.btn-sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn-icon{width:46px;height:46px;padding:0;border-radius:14px;font-size:20px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.row.center{justify-content:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card+.card{margin-top:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card2);color:var(--mute)}
+.hr{height:1px;background:var(--line);margin:16px 0}
+input,textarea,select{font:inherit;font-size:17px;color:var(--text);background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--play)}
+textarea{min-height:90px;resize:vertical}
+label.lbl{display:block;font-size:14px;color:var(--mute);margin:0 0 6px;font-weight:500}
+/* home */
+.hero{padding:22px 4px 8px}
+.hero p{font-size:18px;max-width:640px}
+.games{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:18px}
+.game{position:relative;overflow:hidden;text-align:left;display:block;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line);min-height:170px}
+.game .emoji{font-size:44px;line-height:1}
+.game h3{font-size:24px;margin:12px 0 4px}
+.game p{margin:0;font-size:15px}
+.game .meta{margin-top:10px;font-size:13px;font-weight:700;color:var(--c)}
+.game::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:var(--c);opacity:.14;filter:blur(8px)}
+.game:hover{border-color:var(--c)}
+.roster-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;background:var(--card2);border-radius:999px;font-weight:600;font-size:16px}
+.chip button{padding:0;width:26px;height:26px;border-radius:50%;font-size:14px;background:#ffffff14}
+.chip.plain{padding:8px 14px}
+/* stepper */
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stepper:last-child{border-bottom:0}
+.stepper .nm{font-weight:700}
+.stepper .ds{font-size:13px;color:var(--mute)}
+.stepper .ctl{display:flex;align-items:center;gap:8px}
+.stepper .val{min-width:34px;text-align:center;font-size:22px;font-weight:800}
+.seg{display:inline-flex;background:var(--bg2);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{padding:10px 14px;font-size:15px;background:transparent;border-radius:10px}
+.seg button.on{background:var(--card2);box-shadow:0 0 0 1.5px var(--play) inset}
+/* name grid */
+.names{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.name{padding:18px 12px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-size:19px;font-weight:700;text-align:center;word-break:break-word}
+.name.done{opacity:.4;border-style:dashed}
+.name.done::after{content:" ✓";color:var(--good)}
+/* reveal */
+.center{text-align:center}
+.reveal-wrap{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:10px}
+.secret{width:min(440px,100%);border-radius:26px;padding:34px 22px;background:var(--card);border:2px solid var(--c,var(--line));box-shadow:0 20px 60px -20px var(--c,#000)}
+.secret .em{font-size:72px;line-height:1}
+.secret .big{font-size:clamp(34px,8vw,52px);font-weight:800;margin:10px 0 4px;color:var(--c,var(--text));word-break:break-word}
+.secret .desc{color:var(--mute);font-size:17px;line-height:1.45}
+.secret .extra{margin-top:14px;font-size:15px;color:var(--text);background:var(--bg2);border-radius:12px;padding:10px 12px}
+.holdbtn{touch-action:none}
+/* share */
+.share{display:grid;gap:18px;grid-template-columns:auto 1fr;align-items:center}
+@media (max-width:640px){.share{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.qr{background:#fff;padding:12px;border-radius:16px;width:max-content}
+.qr img,.qr canvas{display:block;width:220px!important;height:220px!important}
+.link{font-size:13px;word-break:break-all;color:var(--dim);background:var(--bg2);padding:10px;border-radius:10px;max-height:70px;overflow:auto}
+/* mafia */
+.script{font-size:clamp(22px,3.6vw,34px);font-weight:700;line-height:1.3;color:var(--text);padding:6px 0}
+.script em{font-style:normal;color:var(--mafia)}
+.phase{display:inline-flex;gap:8px;align-items:center;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.pick{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.pick button{padding:14px 10px;font-size:17px;background:var(--bg2);border:1.5px solid var(--line);word-break:break-word}
+.pick button.on{border-color:var(--c,var(--play));background:var(--card2);box-shadow:0 0 0 2px var(--c,var(--play)) inset}
+.plist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+.pl .nm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl.dead .nm{text-decoration:line-through;opacity:.45}
+.pl .rl{font-size:13px}
+.banner{border-radius:20px;padding:22px;text-align:center;font-size:clamp(24px,4vw,36px);font-weight:800}
+/* spies */
+.sbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.score{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;font-weight:800;font-size:22px}
+.score.red{background:#ff5a5f22;color:var(--red)}
+.score.blue{background:#3b8cff22;color:var(--blue)}
+.score.turn{box-shadow:0 0 0 2.5px currentColor inset}
+.turnlbl{flex:1;text-align:center;font-weight:800;font-size:clamp(18px,3vw,26px)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(5px,1vw,12px);max-width:max(340px,calc((100vh - 230px) * 1.5));margin:0 auto}
+.tile{aspect-ratio:1.55/1;border-radius:clamp(8px,1.2vw,14px);background:#f1ead8;color:#2a2436;font-weight:800;font-size:clamp(11px,2.2vw,24px);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;line-height:1.05;border:0;box-shadow:0 4px 0 #b9ad8e;position:relative;overflow:hidden}
+.tile.long{font-size:clamp(8px,1.75vw,19px);letter-spacing:0}
+.tile.pending{outline:4px solid var(--play);outline-offset:2px}
+.tile.pending::after{content:"tap again";position:absolute;bottom:4px;font-size:clamp(8px,1.1vw,12px);font-weight:700;color:#7c5cff;text-transform:none}
+.tile.r-red{background:var(--red);color:#fff;box-shadow:0 4px 0 #a8343a}
+.tile.r-blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1f5bb0}
+.tile.r-neutral{background:var(--neutral);color:#5e5440;box-shadow:0 4px 0 #9a8d6c;opacity:.75}
+.tile.r-black{background:var(--black);color:#fff;box-shadow:0 4px 0 #000}
+.tile.revealed{cursor:default}
+.board.key .tile{cursor:default}
+.board.key .tile.k-red{background:var(--red);color:#fff;box-shadow:0 4px 0 #a8343a}
+.board.key .tile.k-blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1f5bb0}
+.board.key .tile.k-neutral{background:var(--neutral);color:#5e5440;box-shadow:0 4px 0 #9a8d6c}
+.board.key .tile.k-black{background:var(--black);color:#fff;box-shadow:0 0 0 3px #fff inset}
+.board.key .tile.gone{opacity:.28}
+.teams{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.team{border-radius:var(--r);padding:16px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.team h3{color:var(--c);margin-bottom:10px}
+.tm{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#00000030;margin-bottom:6px}
+.tm .nm{flex:1;font-weight:600}
+.tm button{padding:6px 10px;font-size:13px;border-radius:8px}
+.tm .star{background:transparent;font-size:18px;opacity:.35}
+.tm .star.on{opacity:1}
+/* fishbowl */
+.timer{font-size:clamp(56px,14vw,130px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.timer.low{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.tbar{height:10px;background:var(--bg2);border-radius:999px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--fish);border-radius:999px;transition:width .25s linear}
+.word{font-size:clamp(40px,10vw,96px);font-weight:800;line-height:1.05;word-break:break-word;padding:10px}
+.sb{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sb .t{padding:14px;border-radius:14px;background:var(--bg2);text-align:center;border:2px solid transparent}
+.sb .t.on{border-color:var(--c)}
+.sb .t .n{font-weight:700;color:var(--c)}
+.sb .t .s{font-size:42px;font-weight:800}
+.round-pill{display:inline-flex;gap:6px}
+.round-pill span{padding:6px 12px;border-radius:999px;background:var(--bg2);font-size:14px;font-weight:700;color:var(--dim)}
+.round-pill span.on{background:var(--fish);color:#05261d}
+.round-pill span.past{color:var(--mute);text-decoration:line-through}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;box-shadow:0 10px 30px #0008}
+.rules li{color:var(--mute);margin:6px 0;line-height:1.45}
+.rules b{color:var(--text)}
+details.card summary{cursor:pointer;font-weight:700;font-size:17px}
+.foot{margin-top:30px;text-align:center;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ============ utilities ============ */
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pn_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('pn_' + k, JSON.stringify(v)); } catch {} }
+};
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickN = (a, n) => shuffle(a).slice(0, n);
+let players = store.get('players', []);
+const savePlayers = () => store.set('players', players);
+let actions = {};
+let cleanup = [];
+function view(html, acts) {
+  cleanup.forEach(f => { try { f(); } catch {} }); cleanup = [];
+  actions = acts || {};
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const f = actions[b.dataset.a];
+  if (f) f(b.dataset.v, b, e);
+});
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+}
+function topBar(title, sub, backAct = 'home', right = '') {
+  return `<div class="top"><button class="btn-icon" data-a="${backAct}" aria-label="Back">←</button>
+    <div class="title"><div class="crumb">${esc(sub || 'Party Night')}</div><h2>${esc(title)}</h2></div>${right}</div>`;
+}
+function stepper(name, desc, val, act, min, max) {
+  return `<div class="stepper"><div><div class="nm">${name}</div>${desc ? `<div class="ds">${desc}</div>` : ''}</div>
+  <div class="ctl"><button class="btn-icon" data-a="${act}" data-v="-1" ${val <= min ? 'disabled' : ''}>−</button>
+  <div class="val">${val}</div><button class="btn-icon" data-a="${act}" data-v="1" ${val >= max ? 'disabled' : ''}>+</button></div></div>`;
+}
+// keep the screen awake during games
+let wakeLock = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeLock === null && inGame) keepAwake(); });
+let inGame = false;
+// sounds
+let actx;
+function beep(freq = 880, dur = .15, type = 'sine', vol = .25) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch {}
+}
+const buzzer = () => { beep(220, .5, 'sawtooth', .3); setTimeout(() => beep(180, .6, 'sawtooth', .3), 250); };
+const ding = () => { beep(988, .12); setTimeout(() => beep(1319, .2), 90); };
+// link encoding for "own phone" mode (lightly scrambled so a glance at the URL gives nothing away)
+const KEY = 'partynight';
+function enc(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let s = ''; bytes.forEach((b, i) => s += String.fromCharCode(b ^ KEY.charCodeAt(i % KEY.length)));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function dec(str) {
+  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+  const bytes = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const baseUrl = () => location.href.split('#')[0];
+function shareBlock(url, label) {
+  setTimeout(() => {
+    const el = document.getElementById('qr');
+    if (!el) return;
+    if (window.QRCode) { try { new QRCode(el, { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.L }); return; } catch {} }
+    el.parentElement.style.display = 'none';
+  }, 30);
+  return `<div class="share"><div class="qr"><div id="qr"></div></div>
+    <div class="stack"><h3>${label}</h3>
+    <p class="small">Scan the QR code with a phone camera, or send the link to your group chat. Each person opens it, taps their own name and sees only their card. Honour system — don't peek at others!</p>
+    <div class="link">${esc(url)}</div>
+    <div class="row"><button class="btn-sm" data-a="copy">📋 Copy link</button>${navigator.share ? '<button class="btn-sm" data-a="nshare">📤 Share…</button>' : ''}</div></div></div>`;
+}
+function shareActs(url) {
+  return {
+    copy() { navigator.clipboard?.writeText(url).then(() => toast('Link copied'), () => prompt('Copy this link:', url)); },
+    nshare() { navigator.share({ title: 'Party Night', url }).catch(() => {}); }
+  };
+}
+
+/* ============ word banks ============ */
+const SPY_WORDS = `ACE AFRICA AGENT AIR ALIEN ALPS AMAZON AMBULANCE ANGEL ANT APPLE ARM ATLANTIS AZTEC BACK BALL BAND BANK BAR BARK BAT BATTERY BEACH BEAR BEAT BED BELL BELT BERRY BILL BLOCK BOARD BOLT BOMB BOND BOOM BOOT BOTTLE BOW BOX BRIDGE BRUSH BUCK BUFFALO BUG BUTTON CAMEL CANADA CAPITAL CAR CARD CARROT CASINO CAST CAT CELL CENTAUR CHAIR CHANGE CHARGE CHECK CHEST CHICK CHINA CHOCOLATE CHURCH CIRCLE CLIFF CLOAK CLUB CODE COLD COMIC COMPOUND CONCERT CONDUCTOR CONTRACT COOK COPPER COTTON COURT COVER CRANE CRASH CRICKET CROSS CROWN CYCLE DANCE DATE DAY DEATH DECK DEGREE DIAMOND DICE DINOSAUR DISEASE DOCTOR DOG DRAFT DRAGON DRESS DRILL DROP DUCK DWARF EAGLE EGYPT EMBASSY ENGINE ENGLAND EUROPE EYE FACE FAIR FALL FAN FENCE FIELD FIGHTER FIGURE FILE FILM FIRE FISH FLUTE FLY FOOT FORCE FOREST FORK FRANCE GAME GAS GENIUS GERMANY GHOST GIANT GLASS GLOVE GOLD GRACE GRASS GREECE GREEN GROUND HAM HAND HAWK HEAD HEART HELICOPTER HIMALAYAS HOLE HOLLYWOOD HONEY HOOD HOOK HORN HORSE HOSPITAL HOTEL ICE INDIA IRON IVORY JACK JAM JET JUPITER KANGAROO KETCHUP KEY KID KING KIWI KNIFE KNIGHT LAB LAP LASER LAWYER LEAD LEMON LEPRECHAUN LIFE LIGHT LIMOUSINE LINE LINK LION LITTER LOCH LOCK LOG LONDON LUCK MAIL MAMMOTH MAPLE MARBLE MARCH MASS MATCH MERCURY MEXICO MICROSCOPE MILLIONAIRE MINE MINT MISSILE MODEL MOLE MOON MOSCOW MOUNT MOUSE MOUTH MUG NAIL NEEDLE NET NIGHT NINJA NOTE NOVEL NURSE NUT OCTOPUS OIL OLIVE OLYMPUS OPERA ORANGE ORGAN PALM PAN PANTS PAPER PARACHUTE PARK PART PASS PASTE PENGUIN PHOENIX PIANO PIE PILOT PIN PIPE PIRATE PISTOL PIT PITCH PLANE PLASTIC PLATE PLATYPUS PLOT POINT POISON POLE POLICE POOL PORT POST POUND PRESS PRINCESS PUMPKIN PUPIL PYRAMID QUEEN RABBIT RACKET RAY REVOLUTION RING ROBIN ROBOT ROCK ROME ROOT ROSE ROULETTE ROUND ROW RULER SATELLITE SATURN SCALE SCHOOL SCIENTIST SCORPION SCREEN SCUBA SEAL SERVER SHADOW SHAKESPEARE SHARK SHIP SHOE SHOP SHOT SINK SKYSCRAPER SLIP SLUG SMUGGLER SNOW SNOWMAN SOCK SOLDIER SOUL SOUND SPACE SPELL SPIDER SPIKE SPINE SPOT SPRING SPY SQUARE STADIUM STAFF STAR STATE STICK STOCK STRAW STREAM STRIKE STRING SUB SUIT SUPERHERO SWING SWITCH TABLE TABLET TAG TAIL TAP TEACHER TELESCOPE TEMPLE THIEF THUMB TICK TIE TIME TOKYO TOOTH TORCH TOWER TRACK TRAIN TRIANGLE TRIP TRUNK TUBE TURKEY UNDERTAKER UNICORN VACUUM VAN VET WAKE WALL WAR WASHER WATCH WATER WAVE WEB WELL WHALE WHIP WIND WITCH WORM YARD`.split(/\s+/);
+
+const FISH_DECK = `Taylor Swift|Shah Rukh Khan|Albert Einstein|Spider-Man|Harry Potter|Mickey Mouse|Cristiano Ronaldo|Lionel Messi|Beyoncé|Oprah Winfrey|Barack Obama|Queen Elizabeth|Elon Musk|Mona Lisa|Batman|Darth Vader|Shrek|Pikachu|Sherlock Holmes|Cleopatra|Napoleon|Mahatma Gandhi|Michael Jackson|Elvis Presley|Usain Bolt|Serena Williams|Virat Kohli|Sachin Tendulkar|Priyanka Chopra|Amitabh Bachchan|Steve Jobs|Bill Gates|Santa Claus|Tooth Fairy|Easter Bunny|Frankenstein|Dracula|Cinderella|Simba|Elsa|Mr. Bean|Charlie Chaplin|Gordon Ramsay|Dwayne Johnson|Tom Cruise|Leonardo DiCaprio|James Bond|Indiana Jones|Wonder Woman|Hulk|Yoda|Gollum|Titanic|Eiffel Tower|Taj Mahal|Statue of Liberty|Great Wall of China|Mount Everest|Disneyland|Las Vegas|The Moon|Bermuda Triangle|Jurassic Park|The Lion King|Game of Thrones|Friends|The Office|Instagram|Netflix|WhatsApp|Google|Wi-Fi|Selfie|Karaoke|Bungee jumping|Skydiving|Yoga|Sumo wrestling|Ballet|Moonwalk|Hula hoop|Brushing teeth|Parallel parking|Changing a diaper|Assembling IKEA furniture|Walking a dog|Blowing bubbles|Doing taxes|Wedding proposal|First date|Job interview|Speed bump|Traffic jam|Airport security|Roller coaster|Haunted house|Birthday cake|Pizza|Sushi|Biryani|Samosa|Chai|Popcorn|Hot dog|Chocolate fountain|Ice cream truck|Vending machine|Lawn mower|Microwave|Toaster|Umbrella|Sunglasses|Flip-flops|Tuxedo|High heels|Backpack|Passport|Alarm clock|Remote control|Rubik's cube|Lego|Monopoly|Chess|Fireworks|Rainbow|Tornado|Volcano|Snowball fight|Sandcastle|Campfire|Penguin|Giraffe|Kangaroo|Octopus|Sloth|Peacock|Mosquito|Unicorn|Dragon|Mermaid|Zombie|Vampire|Ninja|Pirate|Astronaut|Firefighter|Magician|Lifeguard|DJ|Mime|Referee|Dentist|Waiter|Plumber|Influencer|Grandma|Teenager|Cat video|Dad joke|Group photo|Spa day|Road trip|Black Friday|New Year's Eve|Diwali|Halloween|Valentine's Day|Olympics|World Cup|Oscars|Gym selfie|Hiccups|Sneezing|Sleepwalking|Snoring|Tightrope walker|Hide and seek|Musical chairs|Limbo|Tug of war`.split('|');
+
+const IMP_CATS = {
+  'Places': ['Beach','Airport','Hospital','School','Casino','Movie theater','Gym','Library','Zoo','Supermarket','Space station','Submarine','Cruise ship','Restaurant','Bank','Police station','Amusement park','Wedding','Hotel','Train station','Museum','Farm','Circus','Pirate ship','Camping site'],
+  'Food': ['Pizza','Sushi','Burger','Tacos','Biryani','Pancakes','Ice cream','Chocolate','Popcorn','Spaghetti','Samosa','Salad','Hot dog','Donut','Curry','Sandwich','Cheesecake','Noodles','Dumplings','Mango','Watermelon','Omelette','French fries','Butter chicken','Paneer tikka'],
+  'Animals': ['Elephant','Penguin','Giraffe','Shark','Lion','Monkey','Owl','Snake','Kangaroo','Dolphin','Cat','Dog','Horse','Crocodile','Panda','Bee','Octopus','Tiger','Peacock','Camel','Frog','Spider','Parrot','Cow','Butterfly'],
+  'Jobs': ['Doctor','Teacher','Pilot','Chef','Firefighter','Police officer','Lawyer','Dentist','Farmer','Astronaut','Plumber','Actor','Nurse','Software engineer','Barber','Taxi driver','Photographer','Waiter','Scientist','Lifeguard','Magician','Judge','Architect','DJ','Accountant'],
+  'Sports & hobbies': ['Football','Cricket','Tennis','Basketball','Swimming','Chess','Golf','Boxing','Yoga','Skiing','Surfing','Bowling','Badminton','Cycling','Fishing','Karaoke','Painting','Gardening','Knitting','Baking','Dancing','Hiking','Video games','Photography','Rock climbing'],
+  'Things at home': ['Toaster','Sofa','Television','Fridge','Toothbrush','Pillow','Microwave','Mirror','Washing machine','Lamp','Umbrella','Remote control','Clock','Kettle','Vacuum cleaner','Bathtub','Blender','Ceiling fan','Bookshelf','Doorbell','Candle','Iron','Laptop','Plant pot','Blanket'],
+  'Movies & shows': ['Titanic','Harry Potter','The Lion King','Frozen','Avengers','Star Wars','Jurassic Park','Friends','Game of Thrones','Shrek','Toy Story','The Office','Squid Game','Finding Nemo','Home Alone','Batman','Mr. Bean','Spider-Man','Breaking Bad','Stranger Things','Sholay','3 Idiots','Lagaan','Dilwale Dulhania Le Jayenge','Kung Fu Panda'],
+};
+
+/* ============ home ============ */
+const GAMES = [
+  { id: 'mafia', name: 'Mafia', em: '🕵️', c: 'var(--mafia)', d: 'Secret roles, night kills and day votes. The app guides the narrator step-by-step.', meta: '6–30 players · 30–60 min' },
+  { id: 'spies', name: 'Word Spies', em: '🗝️', c: 'var(--spies)', d: 'Two teams, 25 words. Spymasters give one-word clues to find their agents — avoid the assassin!', meta: '4–30 players · 15 min/round' },
+  { id: 'fish', name: 'Fishbowl', em: '🐟', c: 'var(--fish)', d: 'Same words, three rounds: describe it, one word, then act it out. Big laughs guaranteed.', meta: '4–30 players · 45 min' },
+  { id: 'imp', name: 'Imposter', em: '🎭', c: 'var(--imp)', d: 'Everyone gets the secret word — except the imposter. Talk, bluff, vote.', meta: '4–30 players · 5 min/round' },
+];
+function home() {
+  inGame = false;
+  view(`<div class="hero"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">Game night for the whole crew</h1>
+    <p>Put this on a laptop or TV so everyone can see it. Secret roles can be revealed by passing one device around, or on people's own phones by scanning a QR code — your choice.</p></div>
+    <div class="card roster-bar"><div class="grow"><h3>👥 ${players.length} player${players.length === 1 ? '' : 's'}</h3>
+    <p class="small" style="margin:4px 0 0">${players.length ? esc(players.slice(0, 8).join(', ')) + (players.length > 8 ? ` +${players.length - 8} more` : '') : 'Add everyone’s names first — it’s saved on this device.'}</p></div>
+    <button class="${players.length ? '' : 'btn-p'}" data-a="roster">${players.length ? 'Edit players' : '+ Add players'}</button></div>
+    <div class="games">${GAMES.map(g => `<button class="game" style="--c:${g.c}" data-a="go" data-v="${g.id}"><div class="emoji">${g.em}</div><h3>${g.name}</h3><p>${g.d}</p><div class="meta">${g.meta}</div></button>`).join('')}</div>
+    <div class="foot">Works offline once loaded · Nothing leaves this device</div>`, {
+    roster: () => roster('home'),
+    go: id => {
+      if (players.length < 4) { toast('Add at least 4 players first'); return roster(id); }
+      ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup })[id]();
+    }
+  });
+}
+
+/* ============ roster ============ */
+function roster(next = 'home') {
+  const render = () => {
+    view(`${topBar('Players', 'Party Night')}
+      <div class="card"><label class="lbl">Add names — one per line, or separated by commas. Paste the whole list at once!</label>
+      <textarea id="names" placeholder="Priya\nRahul\nSam, Alex, Jordan"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn-p" data-a="add">+ Add</button><span class="grow"></span>
+      ${players.length ? '<button class="btn-ghost btn-sm" data-a="clear">Clear all</button>' : ''}</div></div>
+      <div class="card"><div class="row" style="margin-bottom:12px"><h3 class="grow">${players.length} player${players.length === 1 ? '' : 's'}</h3>
+      ${players.length > 1 ? '<button class="btn-sm" data-a="sort">A→Z</button>' : ''}</div>
+      ${players.length ? `<div class="chips">${players.map((p, i) => `<span class="chip">${esc(p)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join('')}</div>` : '<p>No players yet.</p>'}</div>
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done" ${players.length < 4 ? 'disabled' : ''}>${next === 'home' ? 'Done' : 'Continue →'}</button></div>`, {
+      home,
+      add() {
+        const raw = $('#names').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+        let added = 0;
+        raw.forEach(n => { n = n.slice(0, 24); if (!players.some(p => p.toLowerCase() === n.toLowerCase())) { players.push(n); added++; } });
+        savePlayers(); render(); if (raw.length && added < raw.length) toast('Skipped duplicate names');
+        setTimeout(() => $('#names')?.focus(), 0);
+      },
+      del(i) { players.splice(+i, 1); savePlayers(); render(); },
+      sort() { players.sort((a, b) => a.localeCompare(b)); savePlayers(); render(); },
+      clear() { if (confirm('Remove all players?')) { players = []; savePlayers(); render(); } },
+      done() { ({ mafia: mafiaSetup, spies: spiesSetup, fish: fishSetup, imp: impSetup, home })[next](); }
+    });
+    const ta = $('#names');
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !ta.value.includes('\n')) { e.preventDefault(); actions.add(); } });
+  };
+  render();
+}
+
+/* ============ generic secret reveal (pass the device / own phones) ============ */
+// cards: [{em, big, desc, c, extra}] ; assign: [[name, cardIdx]]
+function revealFlow({ title, sub, cards, assign, onDone, doneLabel = 'Everyone has seen their card →', back }) {
+  let mode = store.get('revealMode', 'pass');
+  const seen = new Set();
+  const url = baseUrl() + '#v=' + enc({ t: title, c: cards, a: assign });
+  const list = () => {
+    view(`${topBar(title, sub, 'back')}
+      <div class="card"><div class="row"><h3 class="grow">How should people see their secret?</h3>
+      <div class="seg"><button class="${mode === 'pass' ? 'on' : ''}" data-a="mode" data-v="pass">📱 Pass this device</button><button class="${mode === 'phones' ? 'on' : ''}" data-a="mode" data-v="phones">🤳 Own phones</button></div></div></div>
+      ${mode === 'pass' ? `<div class="card"><p style="margin-top:0">Hand the device around. Each person taps <b>their own name</b>, peeks, then hides it and passes it on.</p>
+        <div class="names">${assign.map(([n], i) => `<button class="name ${seen.has(i) ? 'done' : ''}" data-a="pick" data-v="${i}">${esc(n)}</button>`).join('')}</div>
+        <p class="small center" style="margin-top:14px">${seen.size} of ${assign.length} seen</p></div>`
+        : `<div class="card">${shareBlock(url, 'Scan to see your role')}</div>`}
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="done">${doneLabel}</button></div>`, {
+      back, ...shareActs(url),
+      mode(m) { mode = m; store.set('revealMode', m); list(); },
+      pick(i) { one(+i); },
+      done() { if (mode === 'pass' && seen.size < assign.length && !confirm(`Only ${seen.size} of ${assign.length} people have looked. Continue anyway?`)) return; onDone(); }
+    });
+  };
+  const one = i => {
+    const [name, ci] = assign[i];
+    view(`<div class="reveal-wrap"><div class="tag">Pass to</div><h1>${esc(name)}</h1><p>Everyone else, look away 🙈</p>
+      <button class="btn-p btn-lg" data-a="show">I'm ${esc(name)} — show me</button><button class="btn-ghost" data-a="cancel">Not me, go back</button></div>`, {
+      cancel: list,
+      show() {
+        view(`<div class="reveal-wrap">${secretCard(cards[ci], name)}<button class="btn-lg" data-a="hide">🙈 Hide & pass on</button></div>`, {
+          hide() { seen.add(i); list(); }
+        });
+      }
+    });
+  };
+  list();
+}
+function secretCard(c, name) {
+  if (c.r && ROLES[c.r]) { const R = ROLES[c.r]; c = { em: R.em, big: R.name, desc: R.desc, c: R.c, extra: c.extra }; }
+  return `<div class="secret" style="--c:${c.c || 'var(--play)'}">${name ? `<div class="tag">${esc(name)}</div>` : ''}<div class="em" style="margin-top:12px">${c.em || '🤫'}</div>
+    <div class="big">${esc(c.big)}</div><div class="desc">${esc(c.desc || '')}</div>${c.extra ? `<div class="extra">${esc(c.extra)}</div>` : ''}</div>`;
+}
+// what a player sees when they open a shared link
+function playerLink(data) {
+  if (data.k) return spyKeyView(data);
+  const names = data.a;
+  const pickScreen = () => view(`<div class="hero center"><div class="tag">🎉 Party Night</div><h1 style="margin-top:12px">${esc(data.t)}</h1><p style="margin:10px auto">Tap <b>your</b> name to see your secret.</p></div>
+    <div class="names">${names.map(([n], i) => `<button class="name" data-a="pick" data-v="${i}">${esc(n)}</button>`).join('')}</div>
+    <div class="foot"><button class="btn-ghost btn-sm" data-a="exit">Open the full app</button></div>`, {
+    pick(i) {
+      const [n, ci] = names[+i];
+      view(`<div class="reveal-wrap"><h2>Are you ${esc(n)}?</h2><p>Make sure nobody can see your screen.</p><button class="btn-p btn-lg" data-a="show">Yes, show me</button><button class="btn-ghost" data-a="back">No, go back</button></div>`, {
+        back: pickScreen,
+        show() {
+          let hidden = false;
+          const draw = () => view(`<div class="reveal-wrap">${hidden ? `<div class="secret"><div class="em">🙈</div><div class="big">Hidden</div><div class="desc">Tap below to peek again.</div></div><button class="btn-p btn-lg" data-a="t">👀 Show again</button>`
+            : `${secretCard(data.c[ci], n)}<button class="btn-lg" data-a="t">🙈 Hide</button>`}<button class="btn-ghost btn-sm" data-a="back">Wrong name? Go back</button></div>`, { t() { hidden = !hidden; draw(); }, back: pickScreen });
+          draw();
+        }
+      });
+    },
+    exit() { location.hash = ''; home(); }
+  });
+  pickScreen();
+}
+
+/* ============ MAFIA ============ */
+const ROLES = {
+  mafia: { name: 'Mafia', em: '🔪', c: 'var(--mafia)', team: 'mafia', desc: 'Each night, wake with the other Mafia and silently choose someone to eliminate. By day, blend in. Win when Mafia equal or outnumber everyone else.' },
+  doctor: { name: 'Doctor', em: '🩺', c: '#3ddc84', team: 'town', desc: 'Each night, choose one person to save. If the Mafia target them, they survive. You may save yourself.' },
+  detective: { name: 'Detective', em: '🔎', c: '#4da3ff', team: 'town', desc: 'Each night, point at one person. The narrator will nod if they are Mafia, shake their head if not.' },
+  jester: { name: 'Jester', em: '🃏', c: '#ffb84d', team: 'jester', desc: 'You win alone if the group votes YOU out during the day. Act suspicious — but not too obviously!' },
+  villager: { name: 'Villager', em: '🏡', c: '#b18cff', team: 'town', desc: 'No night powers. Use your wits during the day to find and vote out the Mafia.' },
+};
+let mafia = store.get('mafiaCfg', { narrator: '', mafia: 0, doctor: 1, detective: 1, jester: 0, reveal: true, dayTime: 180 });
+function mafiaSetup() {
+  inGame = false;
+  const pool = players.filter(p => p !== mafia.narrator);
+  if (mafia.narrator && !players.includes(mafia.narrator)) mafia.narrator = '';
+  const n = players.filter(p => p !== mafia.narrator).length;
+  if (!mafia.mafia) mafia.mafia = Math.max(1, Math.round(n / 5));
+  const special = mafia.mafia + mafia.doctor + mafia.detective + mafia.jester;
+  const vill = n - special;
+  view(`${topBar('Mafia', 'Setup')}
+    <div class="grid g2"><div class="card"><h3>🎙️ Narrator</h3><p class="small">The narrator runs the game from this device and doesn't get a role.</p>
+      <select id="narr"><option value="">Someone not in the player list</option>${players.map(p => `<option ${p === mafia.narrator ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <div class="hr"></div>
+      <div class="stepper"><div><div class="nm">Reveal role when someone dies</div><div class="ds">Easier for new players</div></div><div class="seg"><button class="${mafia.reveal ? 'on' : ''}" data-a="rev" data-v="1">Yes</button><button class="${!mafia.reveal ? 'on' : ''}" data-a="rev" data-v="0">No</button></div></div>
+      <div class="stepper"><div><div class="nm">Day discussion timer</div><div class="ds">${Math.floor(mafia.dayTime / 60)}:${String(mafia.dayTime % 60).padStart(2, '0')} minutes</div></div><div class="ctl"><button class="btn-icon" data-a="dt" data-v="-30" ${mafia.dayTime <= 30 ? 'disabled' : ''}>−</button><button class="btn-icon" data-a="dt" data-v="30">+</button></div></div>
+    </div>
+    <div class="card"><h3>🎭 Roles for ${n} players</h3>
+      ${stepper('🔪 Mafia', 'Suggested: about 1 in 5', mafia.mafia, 'cnt-mafia', 1, Math.max(1, Math.floor((n - 1) / 2)))}
+      ${stepper('🩺 Doctor', 'Saves one person a night', mafia.doctor, 'cnt-doctor', 0, 2)}
+      ${stepper('🔎 Detective', 'Investigates one person a night', mafia.detective, 'cnt-detective', 0, 2)}
+      ${stepper('🃏 Jester', 'Wins if voted out', mafia.jester, 'cnt-jester', 0, 1)}
+      <div class="stepper"><div class="nm">🏡 Villagers</div><div class="val" style="color:${vill < 0 ? 'var(--bad)' : ''}">${vill}</div></div>
+    </div></div>
+    <details class="card"><summary>📖 How to play</summary><ul class="rules">
+      <li><b>Night:</b> everyone closes their eyes. The narrator wakes the Mafia (they pick a victim), then the Doctor (saves someone), then the Detective (checks someone). The app shows the narrator exactly what to say.</li>
+      <li><b>Day:</b> everyone wakes up and learns who died. Discuss, accuse, defend — then vote someone out (majority).</li>
+      <li><b>Town wins</b> when all Mafia are gone. <b>Mafia wins</b> when they equal or outnumber the rest. The <b>Jester</b> wins alone if voted out.</li>
+      <li>Dead players stay silent. No showing your card!</li></ul></details>
+    <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${vill < 0 || n < 4 ? 'disabled' : ''}>Deal roles →</button></div>`, {
+    home,
+    rev(v) { mafia.reveal = v === '1'; mafiaSetup(); },
+    dt(v) { mafia.dayTime = Math.max(30, mafia.dayTime + +v); mafiaSetup(); },
+    'cnt-mafia': v => { mafia.mafia += +v; mafiaSetup(); },
+    'cnt-doctor': v => { mafia.doctor += +v; mafiaSetup(); },
+    'cnt-detective': v => { mafia.detective += +v; mafiaSetup(); },
+    'cnt-jester': v => { mafia.jester += +v; mafiaSetup(); },
+    start() {
+      store.set('mafiaCfg', mafia);
+      const roles = [...Array(mafia.mafia).fill('mafia'), ...Array(mafia.doctor).fill('doctor'), ...Array(mafia.detective).fill('detective'), ...Array(mafia.jester).fill('jester')];
+      while (roles.length < pool.length) roles.push('villager');
+      const dealt = shuffle(roles);
+      const game = { ps: pool.map((name, i) => ({ name, role: dealt[i], alive: true })), night: 1, log: [] };
+      const keys = Object.keys(ROLES);
+      const mafiaNames = game.ps.filter(p => p.role === 'mafia').map(p => p.name);
+      // cards reference built-in roles by key (keeps share links / QR codes small); mafia learn who their team is
+      const cards = keys.map(k => k === 'mafia' && mafiaNames.length > 1 ? { r: k, extra: 'The Mafia team: ' + mafiaNames.join(', ') } : { r: k });
+      const assign = game.ps.map(p => [p.name, keys.indexOf(p.role)]);
+      store.set('mafiaGame', game);
+      revealFlow({ title: 'Mafia', sub: 'Deal secret roles', cards, assign, back: mafiaSetup, doneLabel: 'Start the game →', onDone: () => mafiaNight(game) });
+    }
+  });
+  $('#narr').onchange = e => { mafia.narrator = e.target.value; mafia.mafia = 0; mafiaSetup(); };
+}
+function mafiaRoster(game, editable) {
+  return `<details class="card"><summary>🗂️ Narrator's sheet (roles) — keep this private</summary><div class="plist" style="margin-top:12px">${game.ps.map((p, i) => `<div class="pl ${p.alive ? '' : 'dead'}"><span>${ROLES[p.role].em}</span><span class="nm">${esc(p.name)}</span><span class="rl" style="color:${ROLES[p.role].c}">${ROLES[p.role].name}</span>${editable ? `<button class="btn-sm" data-a="toggle" data-v="${i}">${p.alive ? '☠️' : '↩'}</button>` : ''}</div>`).join('')}</div>
+  ${editable ? '<p class="small">Use ☠️ / ↩ to fix mistakes.</p>' : ''}</details>`;
+}
+function mafiaCheckWin(game) {
+  const alive = game.ps.filter(p => p.alive);
+  const m = alive.filter(p => p.role === 'mafia').length;
+  if (m === 0) return 'town';
+  if (m >= alive.length - m) return 'mafia';
+  return null;
+}
+function mafiaEnd(game, winner, note) {
+  inGame = false;
+  const W = { town: ['🏡 The Town wins!', '#3ddc84'], mafia: ['🔪 The Mafia wins!', 'var(--mafia)'], jester: ['🃏 The Jester wins!', '#ffb84d'] }[winner];
+  view(`${topBar('Game over', 'Mafia')}<div class="banner" style="background:color-mix(in srgb,${W[1]} 22%,var(--card));color:${W[1]}">${W[0]}</div>
+    ${note ? `<p class="center" style="font-size:18px">${esc(note)}</p>` : ''}
+    <div class="card" style="margin-top:14px"><h3>Who was who</h3><div class="plist" style="margin-top:12px">${game.ps.map(p => `<div class="pl ${p.alive ? '' : 'dead'}"><span>${ROLES[p.role].em}</span><span class="nm">${esc(p.name)}</span><span class="rl" style="color:${ROLES[p.role].c}">${ROLES[p.role].name}</span></div>`).join('')}</div></div>
+    <div class="row center" style="margin-top:18px"><button class="btn-p btn-lg" data-a="again">Play again</button><button data-a="home">Home</button></div>`, { home, again: mafiaSetup });
+}
+function mafiaNight(game) {
+  inGame = true; keepAwake();
+  const alive = game.ps.filter(p => p.alive);
+  const has = r => alive.some(p => p.role === r);
+  const exists = r => game.ps.some(p => p.role === r);
+  const steps = ['sleep', 'mafia'];
+  if (exists('doctor')) steps.push('doctor');
+  if (exists('detective')) steps.push('detective');
+  steps.push('wake');
+  let s = 0; const pick = { mafia: null, doctor: null, detective: null };
+  const pickGrid = (key, c, filter = () => true) => `<div class="pick" style="--c:${c}">${game.ps.map((p, i) => p.alive && filter(p) ? `<button class="${pick[key] === i ? 'on' : ''}" data-a="pick" data-v="${i}">${esc(p.name)}</button>` : '').join('')}</div>`;
+  const draw = () => {
+    const st = steps[s];
+    let body = '', canNext = true;
+    if (st === 'sleep') body = `<div class="script">“Night ${game.night} falls. <em>Everyone, close your eyes.</em>”</div><p>Wait until all eyes are closed. Tap through quietly.</p>`;
+    if (st === 'mafia') { body = `<div class="script">“<em>Mafia</em>, open your eyes and silently agree on who to eliminate.”</div><p>Tap the person they point at.</p>${pickGrid('mafia', 'var(--mafia)', p => p.role !== 'mafia' || alive.filter(x => x.role === 'mafia').length === alive.length)}<div class="script" style="font-size:20px;margin-top:12px">Then: “Mafia, close your eyes.”</div>`; canNext = pick.mafia !== null; }
+    if (st === 'doctor') {
+      body = has('doctor') ? `<div class="script">“<em>Doctor</em>, open your eyes. Who would you like to save?”</div><p>Tap who they point at.</p>${pickGrid('doctor', '#3ddc84')}<div class="script" style="font-size:20px;margin-top:12px">Then: “Doctor, close your eyes.”</div>`
+        : `<div class="script">“<em>Doctor</em>, open your eyes. Who would you like to save?”</div><p>⚠️ The Doctor is dead — say it anyway and pause for a few seconds so nobody can tell.</p>`;
+      canNext = !has('doctor') || pick.doctor !== null;
+    }
+    if (st === 'detective') {
+      const t = pick.detective !== null ? game.ps[pick.detective] : null;
+      body = has('detective') ? `<div class="script">“<em>Detective</em>, open your eyes. Point to someone you suspect.”</div><p>Tap who they point at, then nod or shake your head.</p>${pickGrid('detective', '#4da3ff', p => p.role !== 'detective')}
+        ${t ? `<div class="banner" style="margin-top:12px;background:${t.role === 'mafia' ? '#ff4d6d22' : '#3ddc8422'};color:${t.role === 'mafia' ? 'var(--mafia)' : 'var(--good)'}">${esc(t.name)} ${t.role === 'mafia' ? 'IS Mafia → 👍 nod' : 'is NOT Mafia → 👎 shake head'}</div>` : ''}
+        <div class="script" style="font-size:20px;margin-top:12px">Then: “Detective, close your eyes.”</div>`
+        : `<div class="script">“<em>Detective</em>, open your eyes. Point to someone you suspect.”</div><p>⚠️ The Detective is dead — say it anyway and pause.</p>`;
+      canNext = !has('detective') || pick.detective !== null;
+    }
+    if (st === 'wake') body = `<div class="script">“<em>Everyone, wake up!</em>”</div><p>Tap below to see what happened tonight.</p>`;
+    view(`${topBar('Night ' + game.night, 'Mafia · Narrator', 'quit')}
+      <div class="card" style="--c:var(--mafia)"><div class="row"><span class="phase">🌙 Night · step ${s + 1} of ${steps.length}</span></div>${body}</div>
+      <div class="row" style="margin-top:14px">${s > 0 ? '<button data-a="prev">← Back</button>' : ''}<span class="grow"></span><button class="btn-p btn-lg" data-a="next" ${canNext ? '' : 'disabled'}>${st === 'wake' ? 'Reveal the morning ☀️' : 'Next →'}</button></div>
+      ${mafiaRoster(game, false)}`, {
+      quit() { if (confirm('Quit this game?')) mafiaSetup(); },
+      pick(i) { pick[st] = +i; draw(); },
+      prev() { s--; draw(); },
+      next() {
+        if (st !== 'wake') { s++; return draw(); }
+        const victim = pick.mafia;
+        const saved = victim !== null && victim === pick.doctor && has('doctor');
+        let news;
+        if (victim !== null && !saved) { game.ps[victim].alive = false; news = { died: victim }; }
+        else news = { died: null, saved };
+        store.set('mafiaGame', game);
+        mafiaDay(game, news);
+      }
+    });
+  };
+  draw();
+}
+function mafiaDay(game, news) {
+  let vote = null, timerEnd = null, tick;
+  const v = news.died !== null ? game.ps[news.died] : null;
+  const w = mafiaCheckWin(game);
+  if (w) return mafiaEnd(game, w, v ? `${v.name} was eliminated in the night.` : '');
+  const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const draw = () => {
+    clearInterval(tick);
+    const left = timerEnd ? Math.max(0, Math.round((timerEnd - Date.now()) / 1000)) : mafia.dayTime;
+    view(`${topBar('Day ' + game.night, 'Mafia · Narrator', 'quit')}
+      <div class="banner" style="background:${v ? '#ff4d6d22' : '#3ddc8422'};color:${v ? 'var(--mafia)' : 'var(--good)'}">${v ? `☠️ ${esc(v.name)} was killed in the night${mafia.reveal ? ` — they were ${ROLES[v.role].em} ${ROLES[v.role].name}` : ''}` : '🌅 Nobody died last night!'}</div>
+      ${!v && news.saved ? '<p class="center">The Doctor made a save (keep it a secret if you like 😉).</p>' : ''}
+      <div class="card" style="margin-top:14px"><div class="row"><span class="phase" style="--c:var(--imp)">☀️ Discussion</span><span class="grow"></span>
+      <div class="timer ${timerEnd && left <= 15 ? 'low' : ''}" id="dtime" style="font-size:44px">${fmt(left)}</div>
+      <button class="btn-sm" data-a="timer">${timerEnd ? 'Reset' : '▶ Start timer'}</button></div>
+      <p>Discuss, then vote. Tap who the group voted out (majority), or "No one".</p>
+      <div class="pick" style="--c:var(--mafia)">${game.ps.map((p, i) => p.alive ? `<button class="${vote === i ? 'on' : ''}" data-a="vote" data-v="${i}">${esc(p.name)}</button>` : '').join('')}<button class="${vote === -1 ? 'on' : ''}" data-a="vote" data-v="-1">🤷 No one</button></div></div>
+      <div class="card"><h3>Still alive (${game.ps.filter(p => p.alive).length})</h3><div class="chips" style="margin-top:10px">${game.ps.filter(p => p.alive).map(p => `<span class="chip plain">${esc(p.name)}</span>`).join('')}</div>
+      ${game.ps.some(p => !p.alive) ? `<p class="small" style="margin-top:12px">Out: ${game.ps.filter(p => !p.alive).map(p => esc(p.name) + (mafia.reveal ? ` (${ROLES[p.role].name})` : '')).join(', ')}</p>` : ''}</div>
+      <div class="row end" style="margin-top:14px"><button class="btn-p btn-lg" data-a="go" ${vote === null ? 'disabled' : ''}>Confirm vote → Night ${game.night + 1}</button></div>
+      ${mafiaRoster(game, true)}`, {
+      quit() { if (confirm('Quit this game?')) mafiaSetup(); },
+      timer() { timerEnd = timerEnd ? null : Date.now() + mafia.dayTime * 1000; draw(); },
+      vote(i) { vote = +i; draw(); },
+      toggle(i) { game.ps[+i].alive = !game.ps[+i].alive; store.set('mafiaGame', game); const w = mafiaCheckWin(game); if (w) return mafiaEnd(game, w); draw(); },
+      go() {
+        clearInterval(tick);
+        if (vote >= 0) {
+          const p = game.ps[vote]; p.alive = false;
+          if (p.role === 'jester') return mafiaEnd(game, 'jester', `${p.name} was the Jester and got voted out!`);
+          const w = mafiaCheckWin(game);
+          if (w) return mafiaEnd(game, w, `${p.name} was voted out — ${ROLES[p.role].name}.`);
+          view(`<div class="reveal-wrap"><div class="em" style="font-size:70px">⚖️</div><h1>${esc(p.name)} is out</h1>
+            ${mafia.reveal ? `<div class="secret" style="--c:${ROLES[p.role].c}"><div class="em">${ROLES[p.role].em}</div><div class="big">${ROLES[p.role].name}</div></div>` : '<p>Their role stays secret.</p>'}
+            <button class="btn-p btn-lg" data-a="n">Begin Night ${game.night + 1} 🌙</button></div>`, { n() { game.night++; mafiaNight(game); } });
+        } else { game.night++; mafiaNight(game); }
+      }
+    });
+    if (timerEnd) {
+      let buzzed = false;
+      tick = setInterval(() => {
+        const l = Math.max(0, Math.round((timerEnd - Date.now()) / 1000));
+        const el = $('#dtime'); if (!el) return clearInterval(tick);
+        el.textContent = fmt(l); el.classList.toggle('low', l <= 15);
+        if (l === 0 && !buzzed) { buzzed = true; buzzer(); clearInterval(tick); }
+      }, 250);
+      cleanup.push(() => clearInterval(tick));
+    }
+  };
+  draw();
+}
+
+/* ============ WORD SPIES ============ */
+let teamsCache = null;
+function makeTeams(k) {
+  const sh = shuffle(players);
+  const t = Array.from({ length: k }, () => []);
+  sh.forEach((p, i) => t[i % k].push(p));
+  return t;
+}
+function teamEditor(teams, colors, labels, opts = {}) {
+  return `<div class="teams">${teams.map((t, ti) => `<div class="team" style="--c:${colors[ti]}"><h3>${labels[ti]} · ${t.length}</h3>
+    ${t.map((p, pi) => `<div class="tm">${opts.star ? `<button class="star ${opts.star[ti] === p ? 'on' : ''}" data-a="star" data-v="${ti}:${pi}" title="Make spymaster">⭐</button>` : ''}<span class="nm">${esc(p)}</span>
+    <button data-a="move" data-v="${ti}:${pi}" title="Move to next team">⇄</button></div>`).join('')}</div>`).join('')}</div>`;
+}
+function spiesSetup() {
+  inGame = false;
+  let teams = teamsCache && teamsCache.length === 2 && teamsCache.flat().length === players.length && teamsCache.flat().every(p => players.includes(p)) ? teamsCache : makeTeams(2);
+  let sm = [teams[0][0], teams[1][0]];
+  const draw = () => {
+    teamsCache = teams;
+    sm = sm.map((s, i) => teams[i].includes(s) ? s : teams[i][0]);
+    view(`${topBar('Word Spies', 'Setup')}
+      <div class="card"><div class="row"><p class="grow" style="margin:0">Split into two teams. Tap ⭐ to choose each team's <b>spymaster</b> (they give clues). Tap ⇄ to swap someone.</p><button data-a="shuf">🔀 Shuffle teams</button></div></div>
+      <div style="margin-top:14px">${teamEditor(teams, ['var(--red)', 'var(--blue)'], ['🔴 Red team', '🔵 Blue team'], { star: sm })}</div>
+      <details class="card" style="margin-top:14px"><summary>📖 How to play</summary><ul class="rules">
+        <li>25 words are on the board. Each spymaster secretly knows which words belong to their team (🔴 9 / 🔵 8 — the starting team gets 9).</li>
+        <li>On your turn, your spymaster says <b>one word + a number</b>, e.g. “Ocean, 2”. Teammates discuss and tap words on the screen.</li>
+        <li>Keep guessing while you're right (up to number + 1). Hit a neutral or the other team's word and your turn ends.</li>
+        <li>💀 Touch the <b>assassin</b> and your team instantly loses. First team to find all their agents wins.</li>
+        <li>Spymasters see the key by scanning the QR code, or by holding the “Peek at key” button while everyone else looks away.</li></ul></details>
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${teams.some(t => t.length < 2) ? 'disabled' : ''}>Deal the board →</button></div>`, {
+      home,
+      shuf() { teams = makeTeams(2); sm = [teams[0][0], teams[1][0]]; draw(); },
+      star(v) { const [t, p] = v.split(':').map(Number); sm[t] = teams[t][p]; draw(); },
+      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teams[t].splice(p, 1); teams[(t + 1) % 2].push(x); draw(); },
+      start() { spiesGame({ teams, sm }); }
+    });
+  };
+  draw();
+}
+function spiesGame(cfg) {
+  inGame = true; keepAwake();
+  const start = rand(2) ? 'red' : 'blue', other = start === 'red' ? 'blue' : 'red';
+  const words = pickN(SPY_WORDS, 25);
+  const key = shuffle([...Array(9).fill(start), ...Array(8).fill(other), ...Array(7).fill('neutral'), 'black']);
+  const st = { words, key, rev: Array(25).fill(false), turn: start, start, over: null, pending: -1 };
+  const url = baseUrl() + '#v=' + enc({ k: key.map(k => ({ red: 'r', blue: 'b', neutral: 'n', black: 'x' })[k]).join(''), w: words, s: start });
+  const left = t => st.key.filter((k, i) => k === t && !st.rev[i]).length;
+  const tn = t => t === 'red' ? '🔴 Red' : '🔵 Blue';
+  const draw = () => {
+    const rl = left('red'), bl = left('blue');
+    view(`${topBar('Word Spies', `Spymasters: 🔴 ${cfg.sm[0]} · 🔵 ${cfg.sm[1]}`, 'quit', '<button class="btn-sm" data-a="keymenu">🗝️ Spymaster key</button>')}
+      <div class="sbar"><div class="score red ${st.turn === 'red' && !st.over ? 'turn' : ''}">🔴 ${rl}</div>
+      <div class="turnlbl" style="color:${st.over ? 'var(--text)' : `var(--${st.turn})`}">${st.over ? st.over : `${tn(st.turn)} team's turn`}</div>
+      <div class="score blue ${st.turn === 'blue' && !st.over ? 'turn' : ''}">🔵 ${bl}</div></div>
+      <div class="board ${st.over ? 'key' : ''}">${st.words.map((w, i) => `<button class="tile ${w.length > 8 ? 'long' : ''} ${st.rev[i] ? 'revealed r-' + st.key[i] : st.over ? 'k-' + st.key[i] + ' gone' : ''} ${st.pending === i ? 'pending' : ''}" data-a="tile" data-v="${i}">${esc(w)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px">${st.over ? '<button class="btn-p btn-lg" data-a="again">New board</button><button data-a="setup">Change teams</button>'
+        : `<button class="btn-lg" data-a="end" style="background:var(--${st.turn});color:#fff">End ${tn(st.turn)} turn</button>`}<span class="grow"></span>
+        <span class="small" style="color:var(--mute)">Tap a word twice to reveal it</span></div>`, {
+      quit() { if (st.over || confirm('Leave this board?')) spiesSetup(); },
+      setup: spiesSetup,
+      again() { spiesGame(cfg); },
+      end() { st.turn = st.turn === 'red' ? 'blue' : 'red'; st.pending = -1; draw(); },
+      tile(v) {
+        const i = +v; if (st.over || st.rev[i]) return;
+        if (st.pending !== i) { st.pending = i; return draw(); }
+        st.pending = -1; st.rev[i] = true;
+        const k = st.key[i];
+        if (k === 'black') { st.over = `💀 Assassin! ${tn(st.turn === 'red' ? 'blue' : 'red')} team wins`; buzzer(); }
+        else if (left('red') === 0) { st.over = '🏆 🔴 Red team wins!'; ding(); }
+        else if (left('blue') === 0) { st.over = '🏆 🔵 Blue team wins!'; ding(); }
+        else if (k !== st.turn) { st.turn = st.turn === 'red' ? 'blue' : 'red'; beep(300, .25, 'triangle'); }
+        else beep(880, .1);
+        draw();
+      },
+      keymenu() {
+        const keyGrid = () => `<div class="board key">${st.words.map((w, i) => `<div class="tile ${w.length > 8 ? 'long' : ''} k-${st.key[i]} ${st.rev[i] ? 'gone' : ''}">${esc(w)}</div>`).join('')}</div>`;
+        view(`${topBar('Spymaster key', 'Word Spies', 'back')}
+          <div class="card">${shareBlock(url, 'Spymasters: scan this on your phone')}</div>
+          <div class="card"><h3>No phone? Peek here</h3><p class="small">Everyone except the spymasters look away. Press and hold to show the key.</p>
+          <button class="btn-p btn-lg holdbtn" id="hold" style="width:100%">👁️ Press & hold to peek</button>
+          <div id="peek" style="display:none;margin-top:14px"><p class="center" style="color:var(--${st.start});font-weight:800">${tn(st.start)} team started (9 words)</p>${keyGrid()}</div></div>`, { back: draw, ...shareActs(url) });
+        const h = $('#hold'), pk = $('#peek');
+        const on = e => { e.preventDefault(); pk.style.display = 'block'; }, off = () => pk.style.display = 'none';
+        h.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, off));
+        h.addEventListener('contextmenu', e => e.preventDefault());
+      }
+    });
+  };
+  draw();
+}
+function spyKeyView(d) {
+  const map = { r: 'red', b: 'blue', n: 'neutral', x: 'black' };
+  const key = d.k.split('').map(c => map[c]);
+  let shown = false;
+  const draw = () => view(`<div class="hero center"><div class="tag">🗝️ Spymaster key</div><h2 style="margin-top:10px;color:var(--${d.s})">${d.s === 'red' ? '🔴 Red' : '🔵 Blue'} team goes first</h2>
+    <p>Keep your screen hidden. 💀 = assassin (black). Matches the board on the big screen.</p></div>
+    ${shown ? `<div class="board key">${d.w.map((w, i) => `<div class="tile ${w.length > 7 ? 'long' : ''} k-${key[i]}">${key[i] === 'black' ? '💀 ' : ''}${esc(w)}</div>`).join('')}</div>
+      <div class="row center" style="margin-top:16px"><button data-a="t">🙈 Hide key</button></div>`
+      : `<div class="reveal-wrap" style="min-height:40vh"><button class="btn-p btn-lg" data-a="t">I'm a spymaster — show key</button></div>`}`, { t() { shown = !shown; draw(); } });
+  draw();
+}
+
+/* ============ FISHBOWL ============ */
+let fishCfg = store.get('fishCfg', { teams: 2, per: 3, secs: 60, source: 'pass' });
+const TEAM_COLORS = ['#ff5a5f', '#3b8cff', '#2ee6b8', '#ffb84d'];
+const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Gold'];
+const ROUNDS = [
+  { n: 'Describe it', em: '🗣️', r: 'Use any words except the word itself (no spelling, no “sounds like”).' },
+  { n: 'One word', em: '☝️', r: 'Say exactly ONE word as your clue. Only one guess counts.' },
+  { n: 'Act it out', em: '🤸', r: 'No words, no sounds — charades only!' },
+];
+function fishSetup() {
+  inGame = false;
+  let teams = teamsCache && teamsCache.length === fishCfg.teams && teamsCache.flat().length === players.length && teamsCache.flat().every(p => players.includes(p)) ? teamsCache : makeTeams(fishCfg.teams);
+  const draw = () => {
+    teamsCache = teams;
+    view(`${topBar('Fishbowl', 'Setup')}
+      <div class="grid g2"><div class="card">
+        ${stepper('Teams', '', fishCfg.teams, 'nteams', 2, 4)}
+        ${stepper('Seconds per turn', '', fishCfg.secs, 'secs', 20, 180)}
+        <div class="stepper" style="flex-wrap:wrap"><div><div class="nm">Where do the words come from?</div></div></div>
+        <div class="seg" style="width:100%"><button class="${fishCfg.source === 'pass' ? 'on' : ''}" data-a="src" data-v="pass">✍️ Everyone types on this device</button><button class="${fishCfg.source === 'deck' ? 'on' : ''}" data-a="src" data-v="deck">🎲 Ready-made words</button><button class="${fishCfg.source === 'paper' ? 'on' : ''}" data-a="src" data-v="paper">📝 Real paper slips</button></div>
+        <p class="small" style="margin-top:10px">${{ pass: 'Pass the device around — each person secretly adds their words.', deck: 'Skip writing — the app picks fun words (celebs, movies, actions, things).', paper: 'Everyone writes on paper and drops it in a real bowl. The app only runs the timer & score.' }[fishCfg.source]}</p>
+        ${fishCfg.source !== 'paper' ? stepper(fishCfg.source === 'pass' ? 'Words per person' : 'Words (per player)', fishCfg.source === 'deck' ? `${fishCfg.per * players.length} words total` : '', fishCfg.per, 'per', 1, 6) : ''}
+      </div>
+      <div class="card"><h3>📖 How to play</h3><ul class="rules">
+        <li>Teams take turns. One clue-giver pulls words from the bowl and their team guesses as many as possible before time runs out.</li>
+        <li>The <b>same words</b> are used in all three rounds: <b>${ROUNDS.map(r => r.em + ' ' + r.n).join('</b>, <b>')}</b>.</li>
+        <li>A round ends when the bowl is empty. By round 3 everyone knows the words — and the inside jokes begin.</li>
+        <li>Skipping puts the word back in the bowl.</li></ul></div></div>
+      <div class="row" style="margin-top:14px"><h3 class="grow">Teams</h3><button data-a="shuf">🔀 Shuffle</button></div>
+      <div style="margin-top:10px">${teamEditor(teams, TEAM_COLORS, TEAM_NAMES.map(n => n + ' team'))}</div>
+      <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start" ${teams.some(t => t.length < 2) ? 'disabled' : ''}>${fishCfg.source === 'pass' ? 'Collect words →' : 'Start →'}</button></div>`, {
+      home,
+      nteams(v) { fishCfg.teams += +v; teams = makeTeams(fishCfg.teams); draw(); },
+      secs(v) { fishCfg.secs = Math.min(180, Math.max(20, fishCfg.secs + v * 10)); draw(); },
+      per(v) { fishCfg.per += +v; draw(); },
+      src(v) { fishCfg.source = v; draw(); },
+      shuf() { teams = makeTeams(fishCfg.teams); draw(); },
+      move(v) { const [t, p] = v.split(':').map(Number); const [x] = teams[t].splice(p, 1); teams[(t + 1) % teams.length].push(x); draw(); },
+      start() {
+        store.set('fishCfg', fishCfg);
+        if (fishCfg.source === 'deck') fishPlay(teams, pickN(FISH_DECK, Math.min(FISH_DECK.length, fishCfg.per * players.length)));
+        else if (fishCfg.source === 'paper') fishPlay(teams, null);
+        else fishCollect(teams);
+      }
+    });
+  };
+  draw();
+}
+function fishCollect(teams) {
+  const words = {}; // name -> [words]
+  const all = teams.flat();
+  const list = () => {
+    const total = Object.values(words).flat().length;
+    view(`${topBar('Fill the bowl', 'Fishbowl', 'back')}
+      <div class="card"><p style="margin-top:0">Pass the device around. Tap your name and secretly add <b>${fishCfg.per}</b> word${fishCfg.per > 1 ? 's' : ''} or phrases — a famous person, a movie, an object, an action, an inside joke…</p>
+      <div class="names">${all.map(n => `<button class="name ${words[n] ? 'done' : ''}" data-a="pick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <p class="small center" style="margin-top:14px">🐟 ${total} words in the bowl · ${Object.keys(words).length} of ${all.length} people done</p></div>
+      <div class="row end" style="margin-top:16px"><button data-a="fill">🎲 Top up with ready-made words</button><button class="btn-p btn-lg" data-a="go" ${total < 4 ? 'disabled' : ''}>Start playing →</button></div>`, {
+      back: fishSetup,
+      pick(n) { entry(n); },
+      fill() {
+        const missing = all.filter(n => !words[n]);
+        if (!missing.length) return toast('Everyone has added words already');
+        const used = new Set(Object.values(words).flat().map(w => w.toLowerCase()));
+        const extra = shuffle(FISH_DECK.filter(w => !used.has(w.toLowerCase())));
+        missing.forEach(n => words[n] = extra.splice(0, fishCfg.per));
+        list(); toast(`Added words for ${missing.length} people`);
+      },
+      go() {
+        const missing = all.filter(n => !words[n]).length;
+        if (missing && !confirm(`${missing} people haven't added words. Start anyway?`)) return;
+        fishPlay(teams, Object.values(words).flat());
+      }
+    });
+  };
+  const entry = n => {
+    view(`<div class="reveal-wrap"><div class="tag">Your turn</div><h1>${esc(n)}</h1><p>Everyone else, no peeking 🙈</p>
+      <div class="stack" style="width:min(460px,100%)">${Array.from({ length: fishCfg.per }, (_, i) => `<input id="w${i}" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Word or phrase ${i + 1}" value="${esc((words[n] || [])[i] || '')}">`).join('')}</div>
+      <button class="btn-p btn-lg" data-a="save">🐟 Drop in the bowl</button><button class="btn-ghost" data-a="cancel">Cancel</button></div>`, {
+      cancel: list,
+      save() {
+        const ws = Array.from({ length: fishCfg.per }, (_, i) => $('#w' + i).value.trim()).filter(Boolean);
+        if (ws.length < fishCfg.per) return toast(`Please add ${fishCfg.per} word${fishCfg.per > 1 ? 's' : ''}`);
+        words[n] = ws; list();
+      }
+    });
+    setTimeout(() => $('#w0')?.focus(), 50);
+  };
+  list();
+}
+function fishPlay(teams, words) {
+  inGame = true; keepAwake();
+  const paper = !words;
+  const st = { round: 0, team: 0, giver: teams.map(() => 0), scores: teams.map(() => [0, 0, 0]), bowl: paper ? [] : shuffle(words), carry: null };
+  const total = t => st.scores[t].reduce((a, b) => a + b, 0);
+  const color = t => TEAM_COLORS[t];
+  const scoreboard = (hl = -1) => `<div class="sb">${teams.map((_, t) => `<div class="t ${hl === t ? 'on' : ''}" style="--c:${color(t)}"><div class="n">${TEAM_NAMES[t]}</div><div class="s">${total(t)}</div></div>`).join('')}</div>`;
+  const pills = () => `<div class="round-pill">${ROUNDS.map((r, i) => `<span class="${i === st.round ? 'on' : i < st.round ? 'past' : ''}">${r.em} ${i + 1}. ${r.n}</span>`).join('')}</div>`;
+  const quit = () => { if (confirm('End this game?')) fishSetup(); };
+  const pre = () => {
+    const t = st.team, team = teams[t], giver = team[st.giver[t] % team.length];
+    const secs = st.carry ?? fishCfg.secs;
+    const R = ROUNDS[st.round];
+    view(`${topBar('Fishbowl', 'Round ' + (st.round + 1) + ' of 3', 'quit')}
+      ${pills()}
+      <div class="reveal-wrap" style="min-height:50vh"><div class="tag" style="background:${color(t)};color:#fff">${TEAM_NAMES[t]} team</div>
+      <h1>${esc(giver)}, you're up!</h1>
+      <p style="font-size:19px;max-width:560px">${R.em} <b style="color:var(--text)">${R.n}:</b> ${R.r}</p>
+      <p>Hold the device so only you can see it. ${paper ? 'Grab a slip from the bowl.' : `🐟 ${st.bowl.length} words left in the bowl.`}</p>
+      <button class="btn-g btn-lg" data-a="go">▶ Start ${secs}s</button>
+      ${team.length > 1 ? '<button class="btn-ghost btn-sm" data-a="skipg">Someone else gives clues</button>' : ''}</div>
+      ${scoreboard(t)}`, { quit, go: turn, skipg() { st.giver[t]++; pre(); } });
+  };
+  const turn = () => {
+    const t = st.team;
+    const secs = st.carry ?? fishCfg.secs; st.carry = null;
+    const end = Date.now() + secs * 1000;
+    let cur = null, got = [], timer;
+    const next = () => { cur = st.bowl.shift() ?? null; };
+    if (!paper) next();
+    const draw = () => view(`<div class="row" style="margin-bottom:8px"><span class="tag" style="background:${color(t)};color:#fff">${TEAM_NAMES[t]}</span><span class="tag">${ROUNDS[st.round].em} ${ROUNDS[st.round].n}</span><span class="grow"></span><span class="tag">+${got.length} this turn</span></div>
+      <div class="tbar"><i id="bar" style="width:100%"></i></div>
+      <div class="reveal-wrap" style="min-height:52vh"><div class="timer" id="tm">${secs}</div>
+      ${paper ? '<p style="font-size:20px">Pull slips from the bowl and give clues!</p>' : `<div class="word">${esc(cur)}</div><p class="small">🐟 ${st.bowl.length} more in the bowl</p>`}</div>
+      <div class="row center">${paper ? '<button class="btn-g btn-lg" data-a="got" style="min-width:220px">✅ Got one! +1</button><button class="btn-lg" data-a="undo">↩ Undo</button><button class="btn-ghost" data-a="empty">Bowl is empty</button>'
+        : '<button class="btn-lg" data-a="skip" style="min-width:150px">⏭ Skip</button><button class="btn-g btn-lg" data-a="got" style="min-width:220px">✅ Got it!</button>'}</div>`, {
+      got() {
+        ding(); st.scores[t][st.round]++;
+        if (paper) { got.push(1); return draw(); }
+        got.push(cur);
+        if (!st.bowl.length) return finish(true);
+        next(); draw();
+      },
+      undo() { if (got.length) { got.pop(); st.scores[t][st.round]--; draw(); } },
+      skip() { beep(400, .1, 'triangle'); st.bowl.push(cur); next(); draw(); },
+      empty() { finish(true); }
+    });
+    const finish = emptied => {
+      clearInterval(timer);
+      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      if (!emptied && cur !== null && !paper) st.bowl.push(cur);
+      if (!paper) st.bowl = shuffle(st.bowl);
+      st.giver[t]++;
+      if (emptied) {
+        // round over; same team carries leftover time into the next round
+        if (st.round === 2) return fishEnd();
+        st.round++;
+        if (!paper) st.bowl = shuffle(words);
+        st.carry = left >= 5 ? left : null;
+        if (st.carry) st.giver[t]--; else st.team = (t + 1) % teams.length;
+        view(`${topBar('Round ' + st.round + ' complete!', 'Fishbowl', 'quit')}<div class="reveal-wrap" style="min-height:40vh"><div class="em" style="font-size:70px">🎉</div>
+          <h1>Bowl empty!</h1><p style="font-size:19px">Next: ${ROUNDS[st.round].em} <b style="color:var(--text)">${ROUNDS[st.round].n}</b> — ${ROUNDS[st.round].r}</p>
+          ${st.carry ? `<p>${TEAM_NAMES[t]} team keeps going with ${st.carry}s left.</p>` : ''}${paper ? '<p>Put all the slips back in the bowl!</p>' : ''}
+          <button class="btn-p btn-lg" data-a="n">Continue →</button></div>${scoreboard()}`, { quit, n: pre });
+        return;
+      }
+      buzzer();
+      st.team = (t + 1) % teams.length;
+      view(`<div class="reveal-wrap" style="min-height:40vh"><div class="em" style="font-size:70px">⏰</div><h1>Time's up!</h1>
+        <p style="font-size:20px">${TEAM_NAMES[t]} team got <b style="color:var(--text)">${got.length}</b></p>
+        ${!paper && got.length ? `<div class="chips" style="justify-content:center">${got.map(w => `<span class="chip plain">${esc(w)}</span>`).join('')}</div>` : ''}
+        <button class="btn-p btn-lg" data-a="n">Pass to ${TEAM_NAMES[st.team]} team →</button></div>${scoreboard()}`, { n: pre });
+    };
+    draw();
+    timer = setInterval(() => {
+      const ms = end - Date.now(), s = Math.max(0, Math.ceil(ms / 1000));
+      const tm = $('#tm'), bar = $('#bar');
+      if (tm) { tm.textContent = s; tm.classList.toggle('low', s <= 10); }
+      if (bar) bar.style.width = Math.max(0, ms / (secs * 1000) * 100) + '%';
+      if (s <= 5 && s > 0 && ms % 1000 > 750) beep(660, .06);
+      if (ms <= 0) finish(false);
+    }, 250);
+    cleanup.push(() => clearInterval(timer));
+  };
+  const fishEnd = () => {
+    inGame = false; ding();
+    const best = Math.max(...teams.map((_, t) => total(t)));
+    const winners = teams.map((_, t) => t).filter(t => total(t) === best);
+    view(`${topBar('Final scores', 'Fishbowl')}<div class="banner" style="background:color-mix(in srgb,${color(winners[0])} 22%,var(--card));color:${color(winners[0])}">🏆 ${winners.map(t => TEAM_NAMES[t]).join(' & ')} ${winners.length > 1 ? 'tie' : 'team wins'}!</div>
+      <div class="card" style="margin-top:14px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:18px"><tr style="color:var(--mute)"><td></td>${ROUNDS.map(r => `<td class="center">${r.em}</td>`).join('')}<td class="center"><b>Total</b></td></tr>
+      ${teams.map((_, t) => `<tr><td style="color:${color(t)};font-weight:800;padding:8px 0">${TEAM_NAMES[t]}</td>${st.scores[t].map(s => `<td class="center">${s}</td>`).join('')}<td class="center"><b>${total(t)}</b></td></tr>`).join('')}</table></div>
+      <div class="row center" style="margin-top:18px"><button class="btn-p btn-lg" data-a="again">Play again</button><button data-a="home">Home</button></div>`, { home, again: fishSetup });
+  };
+  pre();
+}
+
+/* ============ IMPOSTER ============ */
+let impCfg = store.get('impCfg', { n: 1, cat: 'Random', hint: true, secs: 180 });
+function impSetup() {
+  inGame = false;
+  const maxImp = Math.max(1, Math.floor(players.length / 4));
+  impCfg.n = Math.min(impCfg.n, maxImp);
+  view(`${topBar('Imposter', 'Setup')}
+    <div class="grid g2"><div class="card">
+      ${stepper('Imposters', players.length >= 10 ? 'Tip: 2 imposters works great with 10+ people' : '', impCfg.n, 'n', 1, maxImp)}
+      ${stepper('Discussion minutes', '', impCfg.secs / 60, 'm', 1, 10)}
+      <div class="stepper"><div><div class="nm">Imposter sees the category</div><div class="ds">Makes bluffing easier</div></div><div class="seg"><button class="${impCfg.hint ? 'on' : ''}" data-a="hint" data-v="1">Yes</button><button class="${!impCfg.hint ? 'on' : ''}" data-a="hint" data-v="0">No</button></div></div>
+      <label class="lbl" style="margin-top:12px">Category</label>
+      <div class="seg">${['Random', ...Object.keys(IMP_CATS)].map(c => `<button class="${impCfg.cat === c ? 'on' : ''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    </div>
+    <div class="card"><h3>📖 How to play</h3><ul class="rules">
+      <li>Everyone secretly sees the same word — except the <b>imposter</b>, who only knows they're the imposter.</li>
+      <li>Going around the circle, each person says <b>one word</b> related to the secret word. Not too obvious (the imposter is listening!), not too vague (you'll look suspicious).</li>
+      <li>After 2–3 laps, discuss and vote on who the imposter is.</li>
+      <li>If the imposter is caught, they get one guess at the word — guess right and they still win!</li></ul></div></div>
+    <div class="row end" style="margin-top:16px"><button class="btn-p btn-lg" data-a="start">Deal words →</button></div>`, {
+    home,
+    n(v) { impCfg.n += +v; impSetup(); },
+    m(v) { impCfg.secs = Math.min(600, Math.max(60, impCfg.secs + v * 60)); impSetup(); },
+    hint(v) { impCfg.hint = v === '1'; impSetup(); },
+    cat(c) { impCfg.cat = c; impSetup(); },
+    start() { store.set('impCfg', impCfg); impRound(); }
+  });
+}
+function impRound() {
+  const cats = Object.keys(IMP_CATS);
+  const cat = impCfg.cat === 'Random' ? cats[rand(cats.length)] : impCfg.cat;
+  const word = IMP_CATS[cat][rand(IMP_CATS[cat].length)];
+  const imps = new Set(pickN(players.map((_, i) => i), impCfg.n));
+  const cards = [{ em: '🤫', big: word, desc: `Category: ${cat}. Give clues that prove you know the word — without giving it away to the imposter.`, c: 'var(--imp)' },
+    { em: '🎭', big: 'You are the Imposter', desc: (impCfg.hint ? `Category: ${cat}. ` : '') + 'Listen closely, blend in, and try to work out the secret word.' + (impCfg.n > 1 ? ` There are ${impCfg.n} imposters (you don't know each other).` : ''), c: 'var(--mafia)' }];
+  const assign = players.map((p, i) => [p, imps.has(i) ? 1 : 0]);
+  revealFlow({ title: 'Imposter', sub: 'Deal secret words', cards, assign, back: impSetup, doneLabel: 'Everyone’s ready →', onDone: () => impPlay(word, cat, [...imps].map(i => players[i])) });
+}
+function impPlay(word, cat, imps) {
+  inGame = true; keepAwake();
+  const first = players[rand(players.length)];
+  const dir = rand(2) ? 'clockwise ↻' : 'anti-clockwise ↺';
+  let end = null, tick, shown = false;
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const draw = () => {
+    clearInterval(tick);
+    const left = end ? Math.max(0, Math.round((end - Date.now()) / 1000)) : impCfg.secs;
+    view(`${topBar('Imposter', 'Category: ' + (impCfg.hint ? cat : 'secret'), 'quit')}
+      <div class="card center"><p style="margin:0">First clue from</p><h1 style="color:var(--imp)">${esc(first)}</h1><p style="font-size:18px">then go <b style="color:var(--text)">${dir}</b>. One word each, 2–3 laps.</p></div>
+      <div class="card center"><div class="timer ${end && left <= 15 ? 'low' : ''}" id="it">${fmt(left)}</div>
+      <div class="row center" style="margin-top:12px"><button data-a="timer">${end ? '↺ Reset timer' : '▶ Start discussion timer'}</button></div></div>
+      <div class="card center">${shown ? `<p style="margin:0">The imposter${imps.length > 1 ? 's were' : ' was'}</p><h1 style="color:var(--mafia)">${imps.map(esc).join(' & ')}</h1><p style="font-size:18px">The word was <b style="color:var(--imp)">${esc(word)}</b></p>`
+        : '<p style="margin-top:0">Voted? Caught someone? Let the imposter guess the word first, then…</p><button class="btn-b btn-lg" data-a="reveal">🎭 Reveal the imposter</button>'}</div>
+      <div class="row center" style="margin-top:16px"><button class="btn-p btn-lg" data-a="next">New round →</button><button data-a="setup">Settings</button></div>`, {
+      quit() { impSetup(); }, setup: impSetup,
+      timer() { end = end ? null : Date.now() + impCfg.secs * 1000; draw(); },
+      reveal() { shown = true; ding(); draw(); },
+      next: impRound
+    });
+    if (end) {
+      let buzzed = false;
+      tick = setInterval(() => {
+        const l = Math.max(0, Math.round((end - Date.now()) / 1000));
+        const el = $('#it'); if (!el) return clearInterval(tick);
+        el.textContent = fmt(l); el.classList.toggle('low', l <= 15);
+        if (l === 0 && !buzzed) { buzzed = true; buzzer(); clearInterval(tick); }
+      }, 250);
+      cleanup.push(() => clearInterval(tick));
+    }
+  };
+  draw();
+}
+
+/* ============ boot ============ */
+function boot() {
+  const m = location.hash.match(/^#v=(.+)$/);
+  if (m) { try { return playerLink(dec(m[1])); } catch (e) { console.warn(e); toast('That link looks broken'); } }
+  home();
+}
+window.addEventListener('hashchange', boot);
+boot();
+</script>
+</body>
+</html>

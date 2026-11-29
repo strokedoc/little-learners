@@ -9,3 +9,9 @@ online; after that it works with no internet. Grown-up settings are behind the f
 
 Difficulty adjusts itself per game (levels 1–3). Colouring drawings by [OpenMoji](https://openmoji.org), CC BY-SA 4.0;
 font Fredoka, SIL OFL.
+
+## Party Night (grown-ups)
+
+[`party/`](party/) is a separate group-games page for get-togethers (Mafia with a guided narrator, Word Spies,
+Fishbowl, Imposter). Open `/party/` on a laptop or TV; secret roles can go round on one device or to people's
+own phones by QR code. A single self-contained file, with nothing sent to a server.
